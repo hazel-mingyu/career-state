@@ -1,0 +1,5 @@
+{
+  "candidate_id": "candidate-demo", "version": 1, "profile": {"name": "Demo Candidate"},
+  "experiences": [{"experience_id": "exp-product", "text": "Delivered an internal workflow improvement."}],
+  "evidence": [{"evidence_id": "ev-product", "experience_id": "exp-product", "type": "achievement", "statement": "Delivered an internal workflow improvement.", "skills": ["product delivery"], "source": "resume"}]
+}
