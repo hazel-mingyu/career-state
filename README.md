@@ -38,15 +38,18 @@ Skill 不维护第二份状态机，也不自行决定重跑哪些语义任务�
 ```mermaid
 flowchart TD
     U[用户] --> S[CareerState Skill]
-    S --> H[Harness Router / Runner]
+    S --> H[Harness 路由与执行器]
     H --> R{当前状态需要什么?}
-    R -->|需要语义理解| T[Semantic Task]
-    R -->|复用或确定性操作| D[State / Artifact Lookup]
-    T --> V[Submit / Validation]
-    V --> L[Local State + Artifact]
+
+    R -->|需要语义理解| T[LLM 语义任务]
+    R -->|复用结果或确定性操作| D[状态 / Artifact 查询]
+
+    T --> V[提交与规则校验]
+    V --> L[持久化状态 + Artifact]
     D --> L
-    L --> F[Derived View / Formatter]
-    F --> O[用户反馈]
+
+    L --> F[派生视图 / 结果格式化]
+    F --> O[返回用户]
 ```
 
 语义任务由外层 Codex 按 Harness 返回的结构化 Contract 执行；Python Harness 本身不调用模型。提交结果前，Harness 会验证 Schema、上下游版本、引用关系和适用的 Grounding 规则，然后才写入本地 State。
@@ -54,20 +57,23 @@ flowchart TD
 ## Stateful Workflow
 
 ```mermaid
-flowchart LR
-    J[提供新 JD] --> B[Analyze Job Bundle]
-    B --> A[JD Analysis + Evidence Match + Fit Decision]
-    A --> P[明确要投]
-    P --> R[preparing + Resume Suggestions]
+flowchart TD
+    J[提供新 JD] --> B[岗位分析 Bundle]
+
+    B --> A[JD 分析<br/>Evidence Match<br/>Fit Decision]
+
+    A --> P{是否投递?}
+
+    P -->|投递| R[进入准备状态<br/>生成简历修改建议]
     R --> S[确认已投递]
-    S --> C[applied + Current Job Brief]
+    S --> C[进入已投递状态<br/>生成当前岗位 Brief]
     C --> I[收到面试邀约]
-    I --> IP[interviewing + Interview Prep]
-    IP --> IS[Interview Session]
-    IS --> QC[Question Capture]
-    A --> D[暂不投]
-    D --> DR[Decline Reason]
-    DR --> DP[Cross-job Decline Pattern]
+    I --> IP[进入面试状态<br/>生成 Interview Prep]
+    IP --> IS[记录面试过程]
+    IS --> QC[沉淀面试问题]
+
+    P -->|暂不投| DR[记录拒绝原因]
+    DR --> DP[沉淀跨岗位拒绝模式]
 ```
 
 公司调研可在指定岗位上下文中执行，并按岗位、公司名称、岗位版本与新鲜度复用。后续步骤读取已保存的 Artifact，而不是从 JD 或候选人信息重新开始。
